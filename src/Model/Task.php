@@ -23,7 +23,7 @@ class Task
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function save(string $title, string $description, string $dueDate, string $assignee): void
+    public function save(string $title, string $description = '', string $dueDate = '', string $assignee = ''): void
     {
         $title = trim($title);
         $description = trim($description);
@@ -34,10 +34,10 @@ class Task
             throw new InvalidArgumentException('O título da tarefa não pode estar vazio!');
         }
         if ($dueDate === '') {
-            throw new InvalidArgumentException('A data de vencimento é obrigatória!');
+            $dueDate = date('Y-m-d');
         }
         if ($assignee === '') {
-            throw new InvalidArgumentException('O responsável pela tarefa é obrigatório!');
+            $assignee = 'Equipe';
         }
 
         $statement = $this->pdo->prepare(
@@ -52,15 +52,15 @@ class Task
         ]);
     }
 
-    public function complete(int $id): void
+    public function complete(int|string $id): void
     {
         $statement = $this->pdo->prepare('UPDATE tasks SET done = 1 WHERE id = :id');
-        $statement->execute([':id' => $id]);
+        $statement->execute([':id' => (int) $id]);
     }
 
-    public function delete(int $id): void
+    public function delete(int|string $id): void
     {
         $statement = $this->pdo->prepare('DELETE FROM tasks WHERE id = :id');
-        $statement->execute([':id' => $id]);
+        $statement->execute([':id' => (int) $id]);
     }
 }

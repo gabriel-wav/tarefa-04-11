@@ -1,48 +1,64 @@
-# AULA DE 11-11-2026 - MINI PROJETO MVC - MVP - MVVM - PARTE 3
+# Task Master - MVVM Edition
 
-Projeto desenvolvido para a atividade prática de migração do Task Master para MVP.
+Projeto desenvolvido para a atividade prática de implementação do padrão de arquitetura **MVVM (Model-View-ViewModel)**.
 
-## Arquitetura
+## O que mudou?
 
-- `src/Model/Task.php`: persistência SQLite, validações e operações das tarefas.
-- `src/Presenter/TaskPresenter.php`: coordena as ações e prepara os dados para a apresentação.
-- `src/View/TaskViewInterface.php`: contrato independente do formato da interface.
-- `src/View/TaskHtmlView.php`: implementação HTML que inclui o template passivo `list.php`.
-- `index.php`: monta as dependências e roteia as ações para o Presenter.
+Na arquitetura moderna desacoplada:
+- **Model**: Permanece em PHP (`src/Model/Task.php`), com persistência no SQLite e regras de negócio, mas agora é servido exclusivamente como uma API REST em JSON através do `api.php`. O PHP não renderiza mais HTML.
+- **View**: Arquivo HTML estático puro (`index.html`), sem código PHP embutido, contendo apenas as âncoras e a estrutura semântica onde os dados são inseridos pelo JavaScript. O design é customizado através de `style.css`.
+- **ViewModel**: Script JavaScript (`js/TaskViewModel.js`) que atua como o cérebro da interface. Gerencia o estado da aplicação (tasks), observa as ações do usuário (cliques, digitação), comunica-se de forma assíncrona com o Model (`api.php`) via `fetch`, e atualiza o DOM (Data Binding manual).
 
-Leia [docs/mvc-vs-mvp.md](docs/mvc-vs-mvp.md) para a comparação entre os padrões.
+## Estrutura do Projeto
 
-## Novas Funcionalidades Adicionadas
-- **Descrição**: Um texto explicativo sobre os detalhes da tarefa (opcional).
-- **Data de Vencimento**: Prazo limite para conclusão no formato de data (obrigatório).
-- **Responsável**: Nome da pessoa encarregada de executar a tarefa (obrigatório).
-
-## Tecnologias
-- PHP 8+
-- SQLite (PDO)
-- HTML5 / CSS3
-
-## Como executar localmente
-1. Abra o terminal na pasta do projeto:
-   ```bash
-   php -S localhost:8000
-   ```
-2. Acesse no navegador:
-   `http://localhost:8000`
-
-## Teste do Presenter
-
-Com PHPUnit instalado, execute:
-
-```bash
-phpunit tests/TaskPresenterTest.php
+```text
+├── api.php                # API JSON do backend (Model Provider)
+├── index.html             # View estática (HTML puro)
+├── style.css              # Estilização da interface
+├── js/
+│   └── TaskViewModel.js   # ViewModel em JavaScript
+├── src/
+│   ├── Model/
+│   │   └── Task.php       # Model SQLite
+│   ├── Presenter/         # (Legado da refatoração MVP)
+│   └── View/              # (Legado da refatoração MVP)
+├── tests/
+│   ├── ApiTest.php        # Teste de integração da API JSON
+│   └── TaskPresenterTest.php
+└── tasks.sqlite           # Banco de dados SQLite
 ```
 
-## Como executar no GitHub Codespaces
-1. Abra o repositório no GitHub.
-2. Clique em **<> Code** -> aba **Codespaces** -> **Create codespace on main**.
-3. Abra o terminal integrado (`Ctrl + '`) e digite:
+## Como Executar Localmente
+
+1. No terminal, inicie o servidor web embutido do PHP na raiz do projeto:
    ```bash
    php -S localhost:8000
    ```
-4. Clique no botão de abrir na porta 8000 gerada pelo VS Code Web.
+2. Acesse a aplicação no navegador:
+   [http://localhost:8000](http://localhost:8000)
+
+## Como Executar no GitHub Codespaces
+
+1. Suba o código para o repositório no GitHub.
+2. Na página inicial do repositório, clique em **<> Code** -> aba **Codespaces** -> **Create codespace on main**.
+3. No terminal integrado do VS Code na nuvem, execute:
+   ```bash
+   php -S localhost:8000
+   ```
+4. Clique no pop-up ou na aba de portas para abrir a porta 8000 no navegador.
+
+## Testes Automatizados
+
+Com o PHPUnit instalado, execute o teste de integração da API:
+
+```bash
+phpunit tests/ApiTest.php
+```
+
+## Reflexão Arquitetural
+
+1. **Facilidade de leitura**:
+   - Comparando o `index.php` da Semana 1 (código Spaghetti) com o `api.php` da Semana 4 (MVVM), o `api.php` é exponencialmente mais limpo, previsível e fácil de manter. Ele possui uma única responsabilidade: receber parâmetros de requisição e entregar dados no formato JSON padronizado.
+2. **Reaproveitamento para Mobile (Android/iOS)**:
+   - Com o padrão Spaghetti, o backend e o HTML estavam firmemente acoplados, tornando impossível reutilizar o backend para um aplicativo móvel sem reescrever quase tudo.
+   - Com o padrão MVVM e o `api.php` funcionando como uma API JSON desacoplada, a mesma API pode alimentar diretamente qualquer cliente — um aplicativo nativo Android (Kotlin), iOS (Swift), Flutter, React Native ou aplicação web moderna.
